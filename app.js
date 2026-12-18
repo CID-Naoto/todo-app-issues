@@ -2,8 +2,25 @@
 // 授業用の出発点です。わざとシンプルに作ってあります。
 // 改善は GitHub の Issue を1つずつ担当して進めてください。
 
-let tasks = [];
-let nextId = 1;
+let tasks = loadTasks();
+let nextId = tasks.reduce((maxId, task) => Math.max(maxId, task.id), 0) + 1;
+
+function loadTasks() {
+  try {
+    const savedTasks = JSON.parse(localStorage.getItem('tasks'));
+    return Array.isArray(savedTasks) ? savedTasks : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveTasks() {
+  try {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+  } catch {
+    // 保存できない環境でも、開いているページでは操作を続けられるようにする。
+  }
+}
 
 const form = document.getElementById('add-form');
 const input = document.getElementById('task-input');
@@ -18,6 +35,7 @@ form.addEventListener('submit', (event) => {
   tasks.push({ id: nextId, title: title, done: false });
   nextId += 1;
   input.value = '';
+  saveTasks();
   render();
 });
 
@@ -33,6 +51,7 @@ function render() {
     checkbox.checked = task.done;
     checkbox.addEventListener('change', () => {
       task.done = checkbox.checked;
+      saveTasks();
       render();
     });
 
@@ -45,6 +64,7 @@ function render() {
     deleteButton.textContent = '削除';
     deleteButton.addEventListener('click', () => {
       tasks = tasks.filter((t) => t.id !== task.id);
+      saveTasks();
       render();
     });
 
